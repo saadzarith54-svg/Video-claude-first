@@ -29,6 +29,11 @@ Jadi ni klip B-roll (orbit keliling beg). Video dibina dengan teks bergerak + SF
 Grade warna: kontras + saturasi sikit, warm, vignette. Peralihan: whip-blur + punch-in setiap potongan. Teks semua dalam zon selamat TikTok (tak kena butang kanan / caption bawah).
 Muzik: beat asal 109 BPM (C–G–Am–F), loudness −15 LUFS.
 
+## Lagu: DJ Nagoro Angin
+Lagu ni ada copyright, jadi saya tak muat turun dan tak benamkan dalam video. Ada versi **`PREVIEW_BEG_ADEGAN7_SFX_SAHAJA.mp4`**: SFX sahaja (−19 LUFS), tiada muzik. Tambah lagu dalam TikTok: *Add sound → cari "DJ Nagoro Angin"*, volume lagu ~70–80%, SFX asal ~30–40%. Mula lagu pada bahagian drop supaya hook (0–2s) terus kuat.
+Untuk video TikTok Shop / affiliate, TikTok kadang-kadang hadkan lagu kepada Commercial Music Library. Kalau lagu ni tak boleh dipilih atau video kena mute, pilih lagu lain dari library tu.
+Kalau nak saya selaraskan potongan dengan beat lagu tu, upload fail lagu (mp3) yang anda ada hak untuk guna ke folder Drive.
+
 ## Perlu sahkan sebelum final
 1. **Folder Drive cuma ada 2 klip ni.** Saya anggap kedua-duanya = Adegan 7. Kalau Adegan 7 ada klip lain (contoh voiceover / orang pakai beg), upload dan saya masukkan.
 2. **Tiada voiceover.** Nak saya tambah VO? Boleh rakam sendiri ikut skrip ringkas: *"Beg ni simple tapi nampak mahal. Ada poket tepi, banyak ruang zip, jenama Bagsmart. Nak? Tekan beg kuning."*

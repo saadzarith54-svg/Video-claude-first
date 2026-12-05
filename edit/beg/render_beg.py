@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 SRCDIR, TRK, OUT = sys.argv[1:4]
 FINAL = "--final" in sys.argv
+NOMUSIC = "--no-music" in sys.argv   # SFX only: add the song inside TikTok/CapCut
 W, H, FPS, SR = 1080, 1920, 30, 48000
 T = json.load(open(TRK))
 os.makedirs(OUT, exist_ok=True)
@@ -325,10 +326,10 @@ def wr(path, x):
 
 vid = os.path.join(OUT, "video_only.mp4")
 render_video(vid)
-wr(os.path.join(OUT, "music.wav"), music * 0.42); wr(os.path.join(OUT, "sfx.wav"), sfx)
-name = "FINAL_BEG_ADEGAN7.mp4" if FINAL else "PREVIEW_BEG_ADEGAN7.mp4"
+wr(os.path.join(OUT, "music.wav"), music * (0.0 if NOMUSIC else 0.42)); wr(os.path.join(OUT, "sfx.wav"), sfx)
+name = ("FINAL_BEG_ADEGAN7" if FINAL else "PREVIEW_BEG_ADEGAN7") + ("_SFX_SAHAJA" if NOMUSIC else "") + ".mp4"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", os.path.join(OUT, "music.wav"), "-i", os.path.join(OUT, "sfx.wav"),
-                "-filter_complex", "[1][2]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.2:LRA=11,alimiter=limit=0.93[a]",
+                "-filter_complex", f"[1][2]amix=inputs=2:normalize=0,loudnorm=I={-20 if NOMUSIC else -14}:TP=-1.2:LRA=11,alimiter=limit=0.93[a]",
                 "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR:.3f}", "-movflags", "+faststart",
                 os.path.join(OUT, name)], check=True)
 json.dump({"duration": round(DUR, 2), "segments": [{"kind": s["kind"], "clip": s["clip"], "src": [round(s["f0"] / FPS, 2), round((s["f0"] + s["n"]) / FPS, 2)],
