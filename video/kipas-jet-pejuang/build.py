@@ -2,10 +2,10 @@
 
 Gambar babak: scenes/<nama>.png (resolusi penuh). Jika tiada, guna thumbs/<nama>.png
 (lakaran kecil) dan cop "DRAF" pada setiap frame.
-Suara: facebook/mms-tts-zlm (Bahasa Melayu), pic dianjak ikut watak.
-Jalankan:  python3 build.py   ->  renders/kipas-jet-pejuang.mp4
+Suara: mesolitica/malaysian-parler-tts-mini-v1 melalui tts_parler.py (Whisper pilih percubaan terbaik).
+Jalankan:  PARLER_PY=<python dengan parler-tts> python3 build.py   ->  renders/kipas-jet-pejuang.mp4
 """
-import math, os, random, subprocess, sys, wave
+import json, math, os, random, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
@@ -19,10 +19,10 @@ os.makedirs(TMP, exist_ok=True)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 # ---------------------------------------------------------------- watak & suara
-VOICE = {  # pic (faktor kadar sampel), tempo, warna tag
-    "ZACK": dict(pitch=0.86, tempo=1.32, color=(40, 110, 220)),
-    "MIRA": dict(pitch=1.22, tempo=1.38, color=(200, 80, 170)),
-    "MAK":  dict(pitch=0.97, tempo=1.28, color=(220, 120, 20)),
+VOICE = {  # penutur Parler, pic (faktor kadar sampel), tempo, warna tag
+    "ZACK": dict(speaker="Husein", pitch=0.95, tempo=1.08, color=(40, 110, 220)),
+    "MIRA": dict(speaker="Shafiqah Idayu", pitch=1.07, tempo=1.12, color=(200, 80, 170)),
+    "MAK":  dict(speaker="Shafiqah Idayu", pitch=0.86, tempo=1.0, color=(220, 120, 20)),
 }
 
 # (watak, sari kata, teks untuk TTS)
@@ -39,10 +39,10 @@ SCENES = [
          lines=[L("MIRA", "Bang... panas gila weh. Aku rasa aku dah nampak cahaya dah ni...",
                   "Bang... panas gila weh. Aku rasa, aku dah nampak cahaya dah ni."),
                 L("MIRA", "Kalau aku mati, cakap kat Mak aku sayang dia... tapi aircond tu aku punya.",
-                  "Kalau aku mati, cakap kat mak, aku sayang dia. Tapi ekon tu, aku punya.")]),
+                  "Kalau aku mati, cakap kat mak aku sayang dia. Tapi aircond tu aku punya.")]),
     dict(name="s2", img="s2_zack", motion="punch", pre=0.5, post=0.2, sfx=[(0.0, "swoosh", 0.8)],
          lines=[L("ZACK", "Relek ah dik. Tepi. Biar profesional handle.",
-                  "Relek ah dik. Tepi. Biar profesional hendel."),
+                  "Relek lah dik. Tepi sikit. Biar profesional handle."),
                 L("MIRA", "Benda kecik ni? Bro, aku nak angin, bukan nak bersin.",
                   "Benda kecik ni? Bro, aku nak angin, bukan nak bersin."),
                 L("ZACK", "Kau tak kenal dia lagi, beb.", "Kau tak kenal dia lagi, beb.")]),
@@ -50,11 +50,11 @@ SCENES = [
          sfx=[(0.0, "jet", 1.6), (1.5, "wind", 2.5)],
          lines=[L("MIRA", "WEH STOP STOP STOP!!", "Weh, stop, stop, stop!"),
                 L("MIRA", "...Bro. Benda ni power gila. Tak boleh blah.",
-                  "Bro. Benda ni pawer gila. Tak boleh blah.")]),
+                  "Bro. Benda ni power gila. Tak boleh blah.")]),
     dict(name="s4a", img="s4a_mak_marah", motion="punch", pre=0.3, post=0.2, sfx=[(0.0, "bonk", 0.4)],
          lines=[L("MAK", "Haaa! Bising apa ni?! Bil api bulan ni RM600!",
                   "Haaa! Bising apa ni? Bil api bulan ni, enam ratus ringgit!"),
-                L("MAK", "Siapa buka aircond 24 jam, haa?!", "Siapa buka ekon dua puluh empat jam, haa?"),
+                L("MAK", "Siapa buka aircond 24 jam, haa?!", "Siapa buka aircond dua puluh empat jam, haa?"),
                 L("ZACK", "Mak, Mak, relek... cuba ni dulu.", "Mak, mak, relek. Cuba ni dulu.")]),
     dict(name="s4b", img="s4b_mak_bahagia", motion="zoom_in", pre=0.8, post=0.4, glow=True,
          sfx=[(0.0, "wind", 1.2), (0.2, "angel", 3.5)],
@@ -62,11 +62,11 @@ SCENES = [
                   "Ya Allah. Sejuknya, macam duduk atas Genting.")]),
     dict(name="s5", img="s5_product", motion="product", pre=0.4, post=0.4,
          lines=[L("ZACK", "Ni GOOJODOQ GFS017, bro. 17,700 RPM.",
-                  "Ni, Gujodok, ji ef es kosong satu tujuh, bro. Tujuh belas ribu tujuh ratus, ar pi em."),
+                  "Ni Goojodoq, G F S zero one seven, bro. Tujuh belas ribu tujuh ratus RPM."),
                 L("ZACK", "100 tahap kelajuan. Nak sepoi-sepoi ke nak taufan, kau pilih.",
                   "Seratus tahap kelajuan. Nak sepoi sepoi, ke nak taufan, kau pilih."),
                 L("ZACK", "Tahan sampai 8.5 jam, cas guna Type-C je.",
-                  "Tahan sampai lapan setengah jam. Cas guna taip si je."),
+                  "Tahan sampai lapan setengah jam. Cas guna Type C je."),
                 L("ZACK", "Kecik, masuk poket... tapi angin dia, ganas.",
                   "Kecik, masuk poket. Tapi angin dia, ganas.")]),
     dict(name="s6", img="s6_ending", motion="zoom_in", pre=0.3, post=1.5, cta=True,
@@ -81,35 +81,36 @@ SPECS = [("17,700 RPM", "motor laju tinggi"), ("100 tahap", "kelajuan"),
          ("Sehingga 8.5 jam", "bateri"), ("Cas Type-C", "port USB-C")]
 
 # ---------------------------------------------------------------- TTS
+PARLER_PY = os.environ.get("PARLER_PY", sys.executable)
+
 def tts_all():
-    import torch
-    from transformers import AutoTokenizer, VitsModel
-    tok = AutoTokenizer.from_pretrained("facebook/mms-tts-zlm")
-    model = VitsModel.from_pretrained("facebook/mms-tts-zlm")
-    model.config.speaking_rate = 1.0
-    sr0 = model.config.sampling_rate
-    n = 0
+    """Suara Parler Malaysia (lihat tts_parler.py), cache dalam .build/parler/."""
+    rawdir = os.path.join(TMP, "parler"); os.makedirs(rawdir, exist_ok=True)
+    jobs = []
     for sc in SCENES:
         for i, ln in enumerate(sc["lines"]):
-            ln["wav"] = os.path.join(TMP, f"{sc['name']}_{i}.wav")
-            whos = ln["who"].split("+")
-            parts = []
-            for j, who in enumerate(whos):
-                raw = os.path.join(TMP, f"{sc['name']}_{i}_{who}_raw.wav")
+            for who in ln["who"].split("+"):
+                raw = os.path.join(rawdir, f"{sc['name']}_{i}_{who}.wav")
                 if not os.path.exists(raw):
-                    torch.manual_seed(1000 + n)
-                    with torch.no_grad():
-                        y = model(**tok(ln["say"], return_tensors="pt")).waveform[0].numpy()
-                    write_wav(raw, y, sr0)
+                    jobs.append(dict(out=raw, speaker=VOICE[who]["speaker"], text=ln["say"]))
+    if jobs:
+        jp = os.path.join(TMP, "jobs.json"); json.dump(jobs, open(jp, "w"), ensure_ascii=False)
+        subprocess.run([PARLER_PY, os.path.join(HERE, "tts_parler.py"), jp], check=True)
+    for sc in SCENES:
+        for i, ln in enumerate(sc["lines"]):
+            parts = []
+            for who in ln["who"].split("+"):
                 v = VOICE[who]
+                raw = os.path.join(rawdir, f"{sc['name']}_{i}_{who}.wav")
                 shp = os.path.join(TMP, f"{sc['name']}_{i}_{who}.wav")
-                af = (f"asetrate={int(sr0 * v['pitch'])},aresample={SR},"
+                trim = ("silenceremove=start_periods=1:start_threshold=-42dB,areverse,"
+                        "silenceremove=start_periods=1:start_threshold=-42dB,areverse")
+                af = (f"{trim},asetrate={int(44100 * v['pitch'])},aresample={SR},"
                       f"atempo={v['tempo'] / v['pitch']:.4f},"
                       "highpass=f=80,acompressor=threshold=-18dB:ratio=3,loudnorm=I=-16:TP=-1.5")
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", af, "-ar", str(SR),
                                 "-ac", "1", shp], check=True)
                 parts.append(read_wav(shp))
-                n += 1
             m = max(len(p) for p in parts)
             mix = sum(np.pad(p, (0, m - len(p))) for p in parts) / (1 if len(parts) == 1 else 1.3)
             ln["audio"] = mix
