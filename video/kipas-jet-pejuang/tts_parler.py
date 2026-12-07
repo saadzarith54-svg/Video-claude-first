@@ -13,11 +13,27 @@ import whisper
 from parler_tts import ParlerTTSForConditionalGeneration
 from transformers import AutoTokenizer
 
-TRIES, GOOD = 3, 0.85
+TRIES, GOOD = int(__import__("os").environ.get("TTS_TRIES", 3)), 0.85
 NAME = "mesolitica/malaysian-parler-tts-mini-v1"
 
+ONES = "kosong satu dua tiga empat lima enam tujuh lapan sembilan".split()
+
+def malay_num(n):
+    """Integer -> perkataan Melayu (cukup untuk angka dalam skrip)."""
+    if n < 10: return ONES[n]
+    if n < 20: return {10: "sepuluh", 11: "sebelas"}.get(n, ONES[n - 10] + " belas")
+    if n < 100: return ONES[n // 10] + " puluh" + ("" if n % 10 == 0 else " " + ONES[n % 10])
+    if n < 1000:
+        h = "seratus" if n // 100 == 1 else ONES[n // 100] + " ratus"
+        return h + ("" if n % 100 == 0 else " " + malay_num(n % 100))
+    t = "seribu" if n // 1000 == 1 else malay_num(n // 1000) + " ribu"
+    return t + ("" if n % 1000 == 0 else " " + malay_num(n % 1000))
+
 def norm(s):
-    return re.sub(r"[^a-z ]", "", s.lower().replace("-", " ")).split()
+    s = s.lower().replace("-", " ")
+    s = re.sub(r"(\d+)\.5", lambda m: malay_num(int(m.group(1))) + " setengah", s)
+    s = re.sub(r"\d[\d,]*", lambda m: malay_num(int(m.group(0).replace(",", ""))), s)
+    return re.sub(r"[^a-z ]", "", s).split()
 
 def score(a, b):
     return difflib.SequenceMatcher(None, " ".join(norm(a)), " ".join(norm(b))).ratio()
